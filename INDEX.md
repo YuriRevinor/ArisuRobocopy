@@ -2,7 +2,7 @@
 
 ## 项目简介
 
-ArisuRobocopyGUI：Windows `robocopy` 的图形界面。支持 robocopy 全部常规参数，并扩展了“包含源文件夹本身”的复制方式（原版只能复制目录下的内容）。
+ArisuRobocopy：Windows `robocopy` 的图形界面。支持 robocopy 全部常规参数，并扩展了“包含源文件夹本身”的复制方式（原版只能复制目录下的内容）。
 
 > 状态：首个版本已实现（M1～M6），界面待用户验收。
 
