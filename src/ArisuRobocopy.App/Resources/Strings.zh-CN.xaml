@@ -392,6 +392,9 @@
     <s:String x:Key="Settings.BuiltInPresetsDesc">新建任务和“恢复默认”使用“复制”预设的参数。在复制页用“保存到预设”修改内置预设，在这里选择预设后点“还原”恢复原始参数。内置预设默认 8 线程，重试 3 次、间隔 5 秒（robocopy 自身是 100 万次、30 秒）。</s:String>
     <s:String x:Key="Settings.AllPresets">全部内置预设</s:String>
     <s:String x:Key="Settings.RestorePreset">还原</s:String>
+    <s:String x:Key="Settings.Startup">启动时的预设</s:String>
+    <s:String x:Key="Settings.StartupDesc">选择“最后使用”时，启动后载入上次退出时的参数；选择某个预设时，启动后使用该预设的参数（源和目标仍保留上次的）。</s:String>
+    <s:String x:Key="Settings.StartupLast">最后使用（上次退出时的参数）</s:String>
     <s:String x:Key="Settings.IncludeSourceDesc">新建任务时默认开启。</s:String>
     <s:String x:Key="Settings.Running">运行</s:String>
     <s:String x:Key="Settings.PreScan">预扫描</s:String>

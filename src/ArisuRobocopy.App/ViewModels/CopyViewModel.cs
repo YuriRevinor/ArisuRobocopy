@@ -14,7 +14,19 @@ namespace ArisuRobocopy.App.ViewModels;
 
 public sealed record IssueViewModel(InfoBarSeverity Severity, string Message);
 
-public sealed record PresetChoice(Preset Preset, string Name);
+/// <summary>预设下拉框的一项。当前参数与预设不同时，显示名后加“*”（临时状态，不保存）。</summary>
+public sealed partial class PresetChoice(Preset preset, string baseName) : ObservableObject
+{
+    public Preset Preset { get; } = preset;
+
+    public string BaseName { get; } = baseName;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Name))]
+    public partial bool IsDirty { get; set; }
+
+    public string Name => IsDirty ? BaseName + "*" : BaseName;
+}
 
 /// <summary>复制页：编辑源、目标、常用选项，预览命令并启动。</summary>
 public sealed partial class CopyViewModel : ObservableObject
@@ -56,6 +68,7 @@ public sealed partial class CopyViewModel : ObservableObject
         editor.Changed += (_, _) =>
         {
             SyncFromOptions();
+            UpdatePresetDirty();
             _planTimer.Stop();
             _planTimer.Start();
         };
@@ -259,6 +272,7 @@ public sealed partial class CopyViewModel : ObservableObject
     {
         if (_syncing)
         {
+            UpdatePresetDirty();
             return;
         }
 
@@ -268,6 +282,8 @@ public sealed partial class CopyViewModel : ObservableObject
         {
             Job.Options.ReplaceWith(value.Preset.Options);
         }
+
+        UpdatePresetDirty();
     }
 
     // ── 命令 ─────────────────────────────────────────
@@ -730,6 +746,16 @@ public sealed partial class CopyViewModel : ObservableObject
 
         SelectedPreset = selectedId is null ? null : Presets.FirstOrDefault(c => c.Preset.Id == selectedId);
         _syncing = false;
+        UpdatePresetDirty();
+    }
+
+    /// <summary>当前参数与所选预设不同时，所选项显示“*”。</summary>
+    private void UpdatePresetDirty()
+    {
+        foreach (var choice in Presets)
+        {
+            choice.IsDirty = ReferenceEquals(choice, SelectedPreset) && !BuiltInPresets.SameAs(Job.Options, choice.Preset.Options);
+        }
     }
 
     private string DefaultJobName() =>

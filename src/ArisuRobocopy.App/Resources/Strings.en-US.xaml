@@ -392,6 +392,9 @@ This is a portable app: settings, jobs and logs are kept in the program folder. 
     <s:String x:Key="Settings.BuiltInPresetsDesc">New jobs and "Reset to defaults" use the options of the "Copy" preset. Change built-in presets with "Save to preset" on the Copy page; select one here and choose "Restore" to get its original options back. Built-in presets use 8 threads and retry 3 times, 5 seconds apart (robocopy itself uses 1 million times and 30 seconds).</s:String>
     <s:String x:Key="Settings.AllPresets">All built-in presets</s:String>
     <s:String x:Key="Settings.RestorePreset">Restore</s:String>
+    <s:String x:Key="Settings.Startup">Preset at startup</s:String>
+    <s:String x:Key="Settings.StartupDesc">"Last used" loads the options from when the app was last closed. A preset loads that preset's options at startup (sources and destination are kept from last time).</s:String>
+    <s:String x:Key="Settings.StartupLast">Last used (options from last session)</s:String>
     <s:String x:Key="Settings.IncludeSourceDesc">On by default for new jobs.</s:String>
     <s:String x:Key="Settings.Running">Running</s:String>
     <s:String x:Key="Settings.PreScan">Pre-scan</s:String>

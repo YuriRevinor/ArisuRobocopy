@@ -173,18 +173,22 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly AppThemeService _theme;
     private readonly LocalizationService _loc;
     private readonly EditorService _editor;
+    private readonly JobLibrary _library;
     private bool _loading;
 
-    public SettingsViewModel(SettingsService settings, AppThemeService theme, LocalizationService loc, EditorService editor)
+    public SettingsViewModel(SettingsService settings, AppThemeService theme, LocalizationService loc, EditorService editor, JobLibrary library)
     {
         _settings = settings;
         _theme = theme;
         _loc = loc;
         _editor = editor;
+        _library = library;
+        library.UserPresets.CollectionChanged += (_, _) => BuildStartupChoices();
         settings.PresetsChanged += (_, _) =>
         {
             Load();
             BuildPresetChoices();
+            BuildStartupChoices();
         };
         Load();
         loc.LanguageChanged += (_, _) =>
@@ -192,9 +196,11 @@ public sealed partial class SettingsViewModel : ObservableObject
             BuildChoices();
             Load();
             BuildPresetChoices();
+            BuildStartupChoices();
         };
         BuildChoices();
         BuildPresetChoices();
+        BuildStartupChoices();
     }
 
     public ObservableCollection<Choice> Themes { get; } = [];
@@ -292,6 +298,42 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool CanRestorePreset() =>
         SelectedPresetChoice is { } choice
         && (choice.Value.Length == 0 ? _settings.Settings.PresetOverrides.Count > 0 : _settings.Settings.PresetOverrides.ContainsKey(choice.Value));
+
+    /// <summary>启动预设下拉框：第一项为“最后使用”（Value 为空串），其后为内置预设和用户预设。</summary>
+    public ObservableCollection<Choice> StartupChoices { get; } = [];
+
+    [ObservableProperty]
+    public partial Choice? SelectedStartup { get; set; }
+
+    partial void OnSelectedStartupChanged(Choice? value)
+    {
+        if (_loading || value is null)
+        {
+            return;
+        }
+
+        Save(s => s.StartupPresetId = value.Value.Length == 0 ? null : value.Value);
+    }
+
+    private void BuildStartupChoices()
+    {
+        _loading = true;
+        StartupChoices.Clear();
+        StartupChoices.Add(new Choice(string.Empty, Loc.T("Settings.StartupLast")));
+        foreach (var p in _library.BuiltInPresets)
+        {
+            StartupChoices.Add(new Choice(p.Id, Loc.T(p.NameKey!)));
+        }
+
+        foreach (var p in _library.UserPresets)
+        {
+            StartupChoices.Add(new Choice(p.Id, p.Name));
+        }
+
+        var id = _settings.Settings.StartupPresetId ?? string.Empty;
+        SelectedStartup = StartupChoices.FirstOrDefault(c => c.Value == id) ?? StartupChoices[0];
+        _loading = false;
+    }
 
     private void BuildPresetChoices()
     {

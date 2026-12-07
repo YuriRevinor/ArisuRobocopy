@@ -18,6 +18,9 @@ public sealed class AppSettings
     /// <summary>复制页上次选中的预设 Id（内置或用户预设）；null 表示未选。</summary>
     public string? SelectedPresetId { get; set; }
 
+    /// <summary>启动时使用的预设 Id；null 表示“最后使用”（载入上次退出时的参数）。</summary>
+    public string? StartupPresetId { get; set; }
+
     /// <summary>新任务使用的参数副本，即“复制”预设当前的参数。</summary>
     public RobocopyOptions CreateDefaultOptions() => BuiltInPresets.Effective(BuiltInPresets.Copy, PresetOverrides);
 
