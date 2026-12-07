@@ -14,18 +14,10 @@ namespace ArisuRobocopy.App.ViewModels;
 
 public sealed record IssueViewModel(InfoBarSeverity Severity, string Message);
 
-/// <summary>预设下拉框的一项。当前参数与预设不同时，显示名后加“*”（临时状态，不保存）。</summary>
-public sealed partial class PresetChoice(Preset preset, string baseName) : ObservableObject
+/// <summary>预设下拉框的一项。<see cref="Preset"/> 为 null 时表示“临时预设*”（不保存）。</summary>
+public sealed record PresetChoice(Preset? Preset, string Name)
 {
-    public Preset Preset { get; } = preset;
-
-    public string BaseName { get; } = baseName;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Name))]
-    public partial bool IsDirty { get; set; }
-
-    public string Name => IsDirty ? BaseName + "*" : BaseName;
+    public bool IsTemporary => Preset is null;
 }
 
 /// <summary>复制页：编辑源、目标、常用选项，预览命令并启动。</summary>
@@ -68,7 +60,7 @@ public sealed partial class CopyViewModel : ObservableObject
         editor.Changed += (_, _) =>
         {
             SyncFromOptions();
-            UpdatePresetDirty();
+            UpdateTemporaryPreset();
             _planTimer.Stop();
             _planTimer.Start();
         };
@@ -270,20 +262,26 @@ public sealed partial class CopyViewModel : ObservableObject
 
     partial void OnSelectedPresetChanged(PresetChoice? value)
     {
-        if (_syncing)
+        if (_syncing || value is null || value.Preset is null)
         {
-            UpdatePresetDirty();
             return;
         }
 
-        _settings.Settings.SelectedPresetId = value?.Preset.Id;
+        _settings.Settings.SelectedPresetId = value.Preset.Id;
         _settings.Save();
-        if (value is not null)
+
+        _syncing = true;
+        try
         {
-            Job.Options.ReplaceWith(value.Preset.Options);
+            RemoveTemporaryPreset();
+            SelectedPreset = value;
+        }
+        finally
+        {
+            _syncing = false;
         }
 
-        UpdatePresetDirty();
+        Job.Options.ReplaceWith(value.Preset.Options);
     }
 
     // ── 命令 ─────────────────────────────────────────
@@ -328,10 +326,12 @@ public sealed partial class CopyViewModel : ObservableObject
 
         // 新任务用的是“复制”预设的参数，下拉框随之选中“复制”（不重新应用）
         _syncing = true;
-        SelectedPreset = Presets.FirstOrDefault(c => c.Preset.Id == BuiltInPresets.Copy);
+        RemoveTemporaryPreset();
+        SelectedPreset = Presets.FirstOrDefault(c => c.Preset?.Id == BuiltInPresets.Copy);
         _syncing = false;
-        _settings.Settings.SelectedPresetId = SelectedPreset?.Preset.Id;
+        _settings.Settings.SelectedPresetId = SelectedPreset?.Preset?.Id;
         _settings.Save();
+        UpdateTemporaryPreset();
         _dialogs.Toast(Loc.T("Copy.NewJob"), Loc.T("Copy.NewJobDone"));
     }
 
@@ -457,25 +457,25 @@ public sealed partial class CopyViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanSaveToPreset))]
     private void SaveToPreset()
     {
-        if (SelectedPreset is not { } choice)
+        if (SelectedPreset is not { Preset: { } preset })
         {
             return;
         }
 
-        var name = choice.Preset.BuiltIn ? Loc.T(choice.Preset.NameKey!) : choice.Preset.Name;
-        if (choice.Preset.BuiltIn)
+        var name = preset.BuiltIn ? Loc.T(preset.NameKey!) : preset.Name;
+        if (preset.BuiltIn)
         {
-            _settings.SaveBuiltInPreset(choice.Preset.Id, Job.Options);
+            _settings.SaveBuiltInPreset(preset.Id, Job.Options);
         }
         else
         {
-            _library.UpdatePreset(choice.Preset, Job.Options);
+            _library.UpdatePreset(preset, Job.Options);
         }
 
         _dialogs.Toast(Loc.T("Copy.Saved"), Loc.F("Copy.SaveToPresetDone", name), ControlAppearance.Success, SymbolRegular.Save24);
     }
 
-    private bool CanSaveToPreset() => SelectedPreset is not null;
+    private bool CanSaveToPreset() => SelectedPreset is { Preset: not null };
 
     /// <summary>把所选内置预设还原为内置定义，并应用到当前任务。</summary>
     [RelayCommand(CanExecute = nameof(CanRestorePreset))]
@@ -502,8 +502,16 @@ public sealed partial class CopyViewModel : ObservableObject
             return;
         }
 
-        _library.SavePreset(new Preset { Name = name.Trim(), Options = Job.Options.Clone() });
-        _dialogs.Toast(Loc.T("Copy.Saved"), Loc.F("Copy.SavedDetail", name.Trim()), ControlAppearance.Success, SymbolRegular.Save24);
+        var preset = new Preset { Name = name.Trim(), Options = Job.Options.Clone() };
+        _settings.Settings.SelectedPresetId = preset.Id;
+        _settings.Save();
+        _library.SavePreset(preset);
+        _syncing = true;
+        RemoveTemporaryPreset();
+        SelectedPreset = Presets.FirstOrDefault(c => c.Preset?.Id == preset.Id);
+        _syncing = false;
+        UpdateTemporaryPreset();
+        _dialogs.Toast(Loc.T("Copy.Saved"), Loc.F("Copy.SavedDetail", preset.Name), ControlAppearance.Success, SymbolRegular.Save24);
     }
 
     [RelayCommand]
@@ -630,6 +638,7 @@ public sealed partial class CopyViewModel : ObservableObject
 
         OnSourcesChanged();
         SyncFromOptions();
+        UpdateTemporaryPreset();
         _ = RefreshPlanAsync();
     }
 
@@ -731,30 +740,82 @@ public sealed partial class CopyViewModel : ObservableObject
     /// <summary>重新生成预设列表，保留原来的选中项（不重新应用参数）。</summary>
     private void RebuildPresets()
     {
-        var selectedId = SelectedPreset?.Preset.Id ?? _settings.Settings.SelectedPresetId;
+        var selectedId = SelectedPreset?.Preset?.Id ?? _settings.Settings.SelectedPresetId;
         _syncing = true;
-        Presets.Clear();
-        foreach (var p in _library.BuiltInPresets)
+        try
         {
-            Presets.Add(new PresetChoice(p, p.IsModified ? Loc.F("Preset.Modified", Loc.T(p.NameKey!)) : Loc.T(p.NameKey!)));
+            Presets.Clear();
+            foreach (var p in _library.BuiltInPresets)
+            {
+                Presets.Add(new PresetChoice(p, p.IsModified ? Loc.F("Preset.Modified", Loc.T(p.NameKey!)) : Loc.T(p.NameKey!)));
+            }
+
+            foreach (var p in _library.UserPresets)
+            {
+                Presets.Add(new PresetChoice(p, p.Name));
+            }
+
+            SelectedPreset = selectedId is null ? null : Presets.FirstOrDefault(c => c.Preset?.Id == selectedId);
+        }
+        finally
+        {
+            _syncing = false;
         }
 
-        foreach (var p in _library.UserPresets)
-        {
-            Presets.Add(new PresetChoice(p, p.Name));
-        }
-
-        SelectedPreset = selectedId is null ? null : Presets.FirstOrDefault(c => c.Preset.Id == selectedId);
-        _syncing = false;
-        UpdatePresetDirty();
+        UpdateTemporaryPreset();
     }
 
-    /// <summary>当前参数与所选预设不同时，所选项显示“*”。</summary>
-    private void UpdatePresetDirty()
+    /// <summary>当前参数与所选预设不同时，在列表顶部插入并选中“临时预设*”；一致时移除它并恢复选中原预设。</summary>
+    private void UpdateTemporaryPreset()
     {
-        foreach (var choice in Presets)
+        var baseline = SelectedPreset?.Preset is not null
+            ? SelectedPreset
+            : _settings.Settings.SelectedPresetId is { } id
+                ? Presets.FirstOrDefault(c => c.Preset?.Id == id)
+                : null;
+
+        var isSame = baseline?.Preset is not null && BuiltInPresets.SameAs(Job.Options, baseline.Preset.Options);
+
+        _syncing = true;
+        try
         {
-            choice.IsDirty = ReferenceEquals(choice, SelectedPreset) && !BuiltInPresets.SameAs(Job.Options, choice.Preset.Options);
+            if (isSame)
+            {
+                RemoveTemporaryPreset();
+                if (!ReferenceEquals(SelectedPreset, baseline))
+                {
+                    SelectedPreset = baseline;
+                }
+            }
+            else
+            {
+                var temp = Presets.FirstOrDefault(c => c.IsTemporary);
+                if (temp is null)
+                {
+                    temp = new PresetChoice(null, Loc.T("Preset.Temporary"));
+                    Presets.Insert(0, temp);
+                }
+
+                if (!ReferenceEquals(SelectedPreset, temp))
+                {
+                    SelectedPreset = temp;
+                }
+            }
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    private void RemoveTemporaryPreset()
+    {
+        for (var i = Presets.Count - 1; i >= 0; i--)
+        {
+            if (Presets[i].IsTemporary)
+            {
+                Presets.RemoveAt(i);
+            }
         }
     }
 

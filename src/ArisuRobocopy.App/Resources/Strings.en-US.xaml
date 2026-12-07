@@ -156,6 +156,7 @@ This is a portable app: settings, jobs and logs are kept in the program folder. 
     <s:String x:Key="Preset.Move">Move (/E /MOVE)</s:String>
     <s:String x:Key="Preset.TreeOnly">Folder structure only</s:String>
     <s:String x:Key="Preset.Modified">{0} · modified</s:String>
+    <s:String x:Key="Preset.Temporary">Temporary preset*</s:String>
 
     <!-- Advanced page -->
     <s:String x:Key="Adv.Title">Advanced options</s:String>
