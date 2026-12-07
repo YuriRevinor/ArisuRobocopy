@@ -1,0 +1,523 @@
+<Page
+    x:Class="ArisuRobocopy.App.Views.Pages.CopyPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:v="clr-namespace:ArisuRobocopy.App.Views"
+    ScrollViewer.CanContentScroll="False">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Style="{StaticResource WidePageContent}">
+
+                <!-- 标题 -->
+                <!-- 第一行：标题 + 工具栏；第二行：说明占满整行，避免与工具栏挤在一起 -->
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource PageTitle}"
+                        Text="{DynamicResource Copy.Title}" />
+                    <TextBlock
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Style="{StaticResource PageSubtitle}"
+                        Text="{DynamicResource Copy.Subtitle}" />
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <ui:DropDownButton
+                            Content="{DynamicResource Copy.Import}"
+                            Icon="{ui:SymbolIcon ArrowImport24}">
+                            <ui:DropDownButton.Flyout>
+                                <ContextMenu>
+                                    <MenuItem Click="ImportCommand_Click" Header="{DynamicResource Copy.ImportCommand}" />
+                                    <MenuItem Click="ImportRcj_Click" Header="{DynamicResource Copy.ImportRcj}" />
+                                </ContextMenu>
+                            </ui:DropDownButton.Flyout>
+                        </ui:DropDownButton>
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Command="{Binding NewJobCommand}"
+                            Content="{DynamicResource Copy.NewJob}"
+                            Icon="{ui:SymbolIcon Add24}" />
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Command="{Binding SaveJobCommand}"
+                            Content="{DynamicResource Copy.SaveJob}"
+                            Icon="{ui:SymbolIcon Save24}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- 源与目标 -->
+                <Border
+                    x:Name="PathsCard"
+                    AllowDrop="True"
+                    DragOver="Sources_DragOver"
+                    Drop="Sources_Drop"
+                    Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Margin="0,0,8,10"
+                                    FontSize="18"
+                                    Symbol="FolderArrowRight24" />
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Copy.Source}" />
+                            </StackPanel>
+                            <StackPanel
+                                Grid.Column="1"
+                                Margin="0,-4,0,6"
+                                Orientation="Horizontal">
+                                <ui:Button
+                                    Command="{Binding AddFoldersCommand}"
+                                    Content="{DynamicResource Copy.AddFolder}"
+                                    Icon="{ui:SymbolIcon FolderAdd24}" />
+                                <ui:Button
+                                    Margin="6,0,0,0"
+                                    Command="{Binding AddFilesCommand}"
+                                    Content="{DynamicResource Copy.AddFile}"
+                                    Icon="{ui:SymbolIcon DocumentAdd24}" />
+                                <ui:Button
+                                    Command="{Binding ClearSourcesCommand}"
+                                    Icon="{ui:SymbolIcon Delete24}"
+                                    Style="{StaticResource IconButton}"
+                                    ToolTip="{DynamicResource Copy.ClearSources}"
+                                    Visibility="{Binding HasSources, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 空状态：拖放区域 -->
+                        <Border
+                            Padding="16,22"
+                            Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Visibility="{Binding HasSources, Converter={StaticResource InvBoolToVis}}">
+                            <StackPanel HorizontalAlignment="Center">
+                                <ui:SymbolIcon
+                                    HorizontalAlignment="Center"
+                                    FontSize="28"
+                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                    Symbol="ArrowDownload24" />
+                                <TextBlock
+                                    Margin="0,6,0,0"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource Caption}"
+                                    Text="{DynamicResource Copy.DropHint}" />
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Sources}" Visibility="{Binding HasSources, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Margin="0,0,0,4"
+                                        Padding="10,6"
+                                        Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                        CornerRadius="6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ui:SymbolIcon
+                                                Margin="0,0,10,0"
+                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                Symbol="Folder24" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                FontFamily="{StaticResource MonoFont}"
+                                                Text="{Binding}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip="{Binding}" />
+                                            <ui:Button
+                                                Grid.Column="2"
+                                                Command="{Binding DataContext.RemoveSourceCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                Icon="{ui:SymbolIcon Dismiss24}"
+                                                Style="{StaticResource IconButton}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                Margin="0,0,8,10"
+                                FontSize="18"
+                                Symbol="FolderOpen24" />
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Copy.Destination}" />
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox
+                                AllowDrop="True"
+                                FontFamily="{StaticResource MonoFont}"
+                                PlaceholderText="{DynamicResource Copy.DestinationPlaceholder}"
+                                PreviewDragOver="Destination_DragOver"
+                                PreviewDrop="Destination_Drop"
+                                Text="{Binding Destination, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+                            <ui:Button
+                                Grid.Column="1"
+                                Margin="8,0,0,0"
+                                Command="{Binding BrowseDestinationCommand}"
+                                Content="{DynamicResource Common.Browse}"
+                                Icon="{ui:SymbolIcon FolderOpen24}" />
+                        </Grid>
+
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" Text="{DynamicResource Copy.IncludeSource}" />
+                                <TextBlock Style="{StaticResource Caption}" Text="{DynamicResource Copy.IncludeSourceDesc}" />
+                            </StackPanel>
+                            <ui:ToggleSwitch
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding IncludeSourceFolder}" />
+                        </Grid>
+
+                        <Grid Margin="0,12,0,0" Visibility="{Binding CanRenameTarget, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center"
+                                Text="{DynamicResource Copy.TargetFolderName}" />
+                            <ui:TextBox
+                                Grid.Column="1"
+                                PlaceholderText="{Binding DefaultFolderName}"
+                                Text="{Binding TargetFolderName, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+                        </Grid>
+
+                        <Border
+                            Margin="0,12,0,0"
+                            Padding="12,8"
+                            Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                            CornerRadius="6"
+                            Visibility="{Binding TargetPreview, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Caption}" Text="{DynamicResource Copy.ActualTarget}" />
+                                <TextBlock
+                                    Margin="0,2,0,0"
+                                    FontFamily="{StaticResource MonoFont}"
+                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                    Text="{Binding TargetPreview}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 命令预览 -->
+                        <Separator Margin="0,18,0,14" />
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Margin="0,0,8,10"
+                                    FontSize="18"
+                                    Symbol="Code24" />
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Copy.Preview}" />
+                            </StackPanel>
+                            <StackPanel
+                                Margin="0,-6,0,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Orientation="Horizontal">
+                                <ui:Button
+                                    Command="{Binding CopyCommandCommand}"
+                                    Content="{DynamicResource Common.Copy}"
+                                    Icon="{ui:SymbolIcon Copy24}" />
+                                <ui:DropDownButton
+                                    Margin="8,0,0,0"
+                                    Content="{DynamicResource Copy.Export}"
+                                    Icon="{ui:SymbolIcon ArrowExportLtr24}">
+                                    <ui:DropDownButton.Flyout>
+                                        <ContextMenu>
+                                            <MenuItem
+                                                Click="Export_Click"
+                                                Header="{DynamicResource Copy.ExportBat}"
+                                                Tag="bat" />
+                                            <MenuItem
+                                                Click="Export_Click"
+                                                Header="{DynamicResource Copy.ExportPs1}"
+                                                Tag="ps1" />
+                                            <MenuItem
+                                                Click="Export_Click"
+                                                Header="{DynamicResource Copy.ExportRcj}"
+                                                Tag="rcj" />
+                                        </ContextMenu>
+                                    </ui:DropDownButton.Flyout>
+                                </ui:DropDownButton>
+                            </StackPanel>
+                        </Grid>
+                        <ui:TextBox
+                            IsReadOnly="True"
+                            Style="{StaticResource MonoBox}"
+                            Text="{Binding CommandPreview, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <v:AdaptiveGrid MinColumnWidth="380">
+                <!-- 常用选项 -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Margin="0,0,8,10"
+                                    FontSize="18"
+                                    Symbol="Wrench24" />
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Copy.CommonOptions}" />
+                            </StackPanel>
+                            <ui:HyperlinkButton
+                                Margin="0,-6,0,0"
+                                Padding="6,2"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Click="MoreOptions_Click"
+                                Content="{DynamicResource Copy.MoreOptions}" />
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Copy.Mode}" />
+                        <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding CopyMode}">
+                            <ComboBoxItem Content="{DynamicResource Copy.Mode.0}" />
+                            <ComboBoxItem Content="{DynamicResource Copy.Mode.1}" />
+                            <ComboBoxItem Content="{DynamicResource Copy.Mode.2}" />
+                            <ComboBoxItem Content="{DynamicResource Copy.Mode.3}" />
+                        </ComboBox>
+
+                        <TextBlock
+                            Margin="0,14,0,6"
+                            Style="{StaticResource FieldLabel}"
+                            Text="{DynamicResource Copy.Subdirs}" />
+                        <ComboBox
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding IsSubdirEditable}"
+                            SelectedIndex="{Binding SubdirMode}">
+                            <ComboBoxItem Content="{DynamicResource Copy.Subdir.0}" />
+                            <ComboBoxItem Content="{DynamicResource Copy.Subdir.1}" />
+                            <ComboBoxItem Content="{DynamicResource Copy.Subdir.2}" />
+                        </ComboBox>
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Copy.Multithread}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox
+                                        MinWidth="0"
+                                        Margin="0,0,4,0"
+                                        VerticalAlignment="Center"
+                                        IsChecked="{Binding UseMultithread}" />
+                                    <ui:NumberBox
+                                        Grid.Column="1"
+                                        IsEnabled="{Binding UseMultithread}"
+                                        Maximum="128"
+                                        MaxDecimalPlaces="0"
+                                        Minimum="1"
+                                        SpinButtonPlacementMode="Hidden"
+                                        Value="{Binding Threads, UpdateSourceTrigger=PropertyChanged}" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Copy.Retries}" />
+                                <ui:NumberBox
+                                    MaxDecimalPlaces="0"
+                                    Minimum="0"
+                                    PlaceholderText="1000000"
+                                    SpinButtonPlacementMode="Hidden"
+                                    Value="{Binding Retries, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Copy.Wait}" />
+                                <ui:NumberBox
+                                    MaxDecimalPlaces="0"
+                                    Minimum="0"
+                                    PlaceholderText="30"
+                                    SpinButtonPlacementMode="Hidden"
+                                    Value="{Binding WaitSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox
+                            Margin="0,16,0,0"
+                            Content="{DynamicResource Copy.SkipOlder}"
+                            IsChecked="{Binding SkipOlder}" />
+                        <CheckBox
+                            Margin="0,6,0,0"
+                            Content="{DynamicResource Copy.Restartable}"
+                            IsChecked="{Binding Restartable}" />
+                        <CheckBox
+                            Margin="0,6,0,0"
+                            Content="{DynamicResource Copy.Unbuffered}"
+                            IsChecked="{Binding UnbufferedIo}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 文件筛选 -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                Margin="0,0,8,10"
+                                FontSize="18"
+                                Symbol="Filter24" />
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Copy.Filters}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Copy.FileFilters}" />
+                        <ui:TextBox
+                            FontFamily="{StaticResource MonoFont}"
+                            PlaceholderText="*.*"
+                            Text="{Binding FileFiltersText, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+                        <TextBlock
+                            Margin="0,12,0,6"
+                            Style="{StaticResource FieldLabel}"
+                            Text="{DynamicResource Copy.ExcludeFiles}" />
+                        <ui:TextBox
+                            FontFamily="{StaticResource MonoFont}"
+                            PlaceholderText="*.tmp; Thumbs.db"
+                            Text="{Binding ExcludeFilesText, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+                        <TextBlock
+                            Margin="0,12,0,6"
+                            Style="{StaticResource FieldLabel}"
+                            Text="{DynamicResource Copy.ExcludeDirs}" />
+                        <ui:TextBox
+                            FontFamily="{StaticResource MonoFont}"
+                            PlaceholderText="node_modules; .git"
+                            Text="{Binding ExcludeDirsText, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+                        <TextBlock
+                            Margin="0,8,0,0"
+                            Style="{StaticResource Caption}"
+                            Text="{DynamicResource Copy.ListHint}" />
+                    </StackPanel>
+                </Border>
+
+                </v:AdaptiveGrid>
+
+                <!-- 校验提示 -->
+                <ItemsControl ItemsSource="{Binding Issues}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:InfoBar
+                                Margin="0,0,0,8"
+                                IsClosable="False"
+                                IsOpen="True"
+                                Message="{Binding Message}"
+                                Severity="{Binding Severity}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 底部操作栏 -->
+        <Border
+            Grid.Row="1"
+            Padding="28,12"
+            Background="{DynamicResource LayerFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
+            <Grid MaxWidth="1400">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <TextBlock
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        Text="{DynamicResource Copy.Preset}" />
+                    <ComboBox
+                        MinWidth="190"
+                        DisplayMemberPath="Name"
+                        ItemsSource="{Binding Presets}"
+                        SelectedItem="{Binding SelectedPreset}"
+                        ToolTip="{DynamicResource Copy.PresetTip}" />
+                    <ui:Button
+                        Margin="4,0,0,0"
+                        Appearance="Transparent"
+                        Command="{Binding SaveToPresetCommand}"
+                        Content="{DynamicResource Copy.SaveToPreset}"
+                        Icon="{ui:SymbolIcon Save24}"
+                        ToolTip="{DynamicResource Copy.SaveToPresetTip}" />
+                    <ui:Button
+                        Margin="4,0,0,0"
+                        Appearance="Transparent"
+                        Command="{Binding RestorePresetCommand}"
+                        Content="{DynamicResource Copy.RestorePreset}"
+                        Icon="{ui:SymbolIcon ArrowReset24}"
+                        ToolTip="{DynamicResource Copy.RestorePresetTip}" />
+                    <ui:Button
+                        Margin="4,0,0,0"
+                        Appearance="Transparent"
+                        Command="{Binding SavePresetCommand}"
+                        Content="{DynamicResource Copy.SavePreset}"
+                        Icon="{ui:SymbolIcon SaveCopy24}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ui:Button
+                        Command="{Binding EnqueueCommand}"
+                        Content="{DynamicResource Copy.Enqueue}"
+                        Icon="{ui:SymbolIcon TaskListLtr24}"
+                        IsEnabled="{Binding HasErrors, Converter={StaticResource InvBool}}" />
+                    <ui:Button
+                        Margin="8,0,0,0"
+                        Command="{Binding SimulateCommand}"
+                        Content="{DynamicResource Copy.Simulate}"
+                        Icon="{ui:SymbolIcon Beaker24}"
+                        IsEnabled="{Binding HasErrors, Converter={StaticResource InvBool}}"
+                        ToolTip="{DynamicResource Copy.SimulateTip}" />
+                    <ui:Button
+                        MinWidth="128"
+                        Margin="8,0,0,0"
+                        Appearance="Primary"
+                        Command="{Binding StartCommand}"
+                        Content="{DynamicResource Copy.Start}"
+                        Icon="{ui:SymbolIcon Play24}"
+                        IsEnabled="{Binding HasErrors, Converter={StaticResource InvBool}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

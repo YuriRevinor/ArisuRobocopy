@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ArisuRobocopy.App/ArisuRobocopy.App.csproj" />
+    <Project Path="src/ArisuRobocopy.Core/ArisuRobocopy.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArisuRobocopy.Core.Tests/ArisuRobocopy.Core.Tests.csproj" />
+  </Folder>
+</Solution>

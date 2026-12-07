@@ -1,0 +1,126 @@
+<ui:FluentWindow
+    x:Class="ArisuRobocopy.App.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:pages="clr-namespace:ArisuRobocopy.App.Views.Pages"
+    Title="Arisu Robocopy"
+    Width="1180"
+    Height="900"
+    MinWidth="860"
+    MinHeight="560"
+    Icon="/ArisuRobocopy;component/Assets/app.ico"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    WindowCornerPreference="Round"
+    WindowStartupLocation="CenterScreen">
+
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar" />
+    </Window.TaskbarItemInfo>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar
+            x:Name="TitleBar"
+            Title="Arisu Robocopy"
+            Grid.Row="0"
+            CloseWindowByDoubleClickOnIcon="True">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="/ArisuRobocopy;component/Assets/app-256.png" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <ui:NavigationView
+            x:Name="RootNavigation"
+            Grid.Row="1"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleVisible="True"
+            OpenPaneLength="210"
+            PaneDisplayMode="Left"
+            Transition="FadeInWithSlide">
+            <!--
+              不绑定 NavigationView.TitleBar：它只用于返回按钮（已隐藏），
+              绑定后会给标题栏加左边距，使图标左侧空出一块。
+            -->
+
+            <ui:NavigationView.PaneHeader>
+                <Grid>
+                    <!-- 展开：头像 + 名称 -->
+                    <StackPanel
+                        Margin="14,4,0,14"
+                        Orientation="Horizontal"
+                        Visibility="{Binding IsPaneOpen, RelativeSource={RelativeSource AncestorType=ui:NavigationView}, Converter={StaticResource BoolToVis}}">
+                        <Border
+                            Width="34"
+                            Height="34"
+                            CornerRadius="17">
+                            <Border.Background>
+                                <ImageBrush ImageSource="/ArisuRobocopy;component/Assets/app-256.png" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock FontSize="14" FontWeight="SemiBold" Text="Arisu Robocopy" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{DynamicResource App.Tagline}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- 折叠：只留小头像，与导航图标居中对齐 -->
+                    <Border
+                        Width="28"
+                        Height="28"
+                        Margin="7,7,0,17"
+                        HorizontalAlignment="Left"
+                        CornerRadius="14"
+                        Visibility="{Binding IsPaneOpen, RelativeSource={RelativeSource AncestorType=ui:NavigationView}, Converter={StaticResource InvBoolToVis}}">
+                        <Border.Background>
+                            <ImageBrush ImageSource="/ArisuRobocopy;component/Assets/app-256.png" Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                </Grid>
+            </ui:NavigationView.PaneHeader>
+
+            <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem
+                    Content="{DynamicResource Nav.Copy}"
+                    Icon="{ui:SymbolIcon DocumentCopy24}"
+                    TargetPageType="{x:Type pages:CopyPage}" />
+                <ui:NavigationViewItem
+                    Content="{DynamicResource Nav.Advanced}"
+                    Icon="{ui:SymbolIcon Options24}"
+                    TargetPageType="{x:Type pages:AdvancedPage}" />
+                <ui:NavigationViewItem
+                    x:Name="RunNavItem"
+                    Content="{DynamicResource Nav.Run}"
+                    Icon="{ui:SymbolIcon PlayCircle24}"
+                    TargetPageType="{x:Type pages:RunPage}" />
+                <ui:NavigationViewItem
+                    Content="{DynamicResource Nav.Jobs}"
+                    Icon="{ui:SymbolIcon TaskListLtr24}"
+                    TargetPageType="{x:Type pages:JobsPage}" />
+                <ui:NavigationViewItem
+                    Content="{DynamicResource Nav.History}"
+                    Icon="{ui:SymbolIcon History24}"
+                    TargetPageType="{x:Type pages:HistoryPage}" />
+            </ui:NavigationView.MenuItems>
+
+            <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem
+                    Content="{DynamicResource Nav.Settings}"
+                    Icon="{ui:SymbolIcon Settings24}"
+                    TargetPageType="{x:Type pages:SettingsPage}" />
+            </ui:NavigationView.FooterMenuItems>
+
+            <ui:NavigationView.ContentOverlay>
+                <Grid>
+                    <ui:SnackbarPresenter x:Name="SnackbarPresenter" />
+                </Grid>
+            </ui:NavigationView.ContentOverlay>
+        </ui:NavigationView>
+
+        <ui:ContentDialogHost x:Name="DialogHost" Grid.Row="0" Grid.RowSpan="2" />
+    </Grid>
+</ui:FluentWindow>
