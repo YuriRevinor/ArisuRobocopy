@@ -257,12 +257,17 @@ public sealed partial class CopyViewModel : ObservableObject
 
     partial void OnSelectedPresetChanged(PresetChoice? value)
     {
-        if (value is null || _syncing)
+        if (_syncing)
         {
             return;
         }
 
-        Job.Options.ReplaceWith(value.Preset.Options);
+        _settings.Settings.SelectedPresetId = value?.Preset.Id;
+        _settings.Save();
+        if (value is not null)
+        {
+            Job.Options.ReplaceWith(value.Preset.Options);
+        }
     }
 
     // ── 命令 ─────────────────────────────────────────
@@ -304,6 +309,13 @@ public sealed partial class CopyViewModel : ObservableObject
     private void NewJob()
     {
         _editor.Reset();
+
+        // 新任务用的是“复制”预设的参数，下拉框随之选中“复制”（不重新应用）
+        _syncing = true;
+        SelectedPreset = Presets.FirstOrDefault(c => c.Preset.Id == BuiltInPresets.Copy);
+        _syncing = false;
+        _settings.Settings.SelectedPresetId = SelectedPreset?.Preset.Id;
+        _settings.Save();
         _dialogs.Toast(Loc.T("Copy.NewJob"), Loc.T("Copy.NewJobDone"));
     }
 
@@ -594,7 +606,6 @@ public sealed partial class CopyViewModel : ObservableObject
             IncludeSourceFolder = Job.IncludeSourceFolder;
             TargetFolderName = Job.TargetFolderName ?? string.Empty;
             FileFiltersText = string.Join("; ", Job.FileFilters);
-            SelectedPreset = null;
         }
         finally
         {
@@ -704,7 +715,7 @@ public sealed partial class CopyViewModel : ObservableObject
     /// <summary>重新生成预设列表，保留原来的选中项（不重新应用参数）。</summary>
     private void RebuildPresets()
     {
-        var selectedId = SelectedPreset?.Preset.Id;
+        var selectedId = SelectedPreset?.Preset.Id ?? _settings.Settings.SelectedPresetId;
         _syncing = true;
         Presets.Clear();
         foreach (var p in _library.BuiltInPresets)

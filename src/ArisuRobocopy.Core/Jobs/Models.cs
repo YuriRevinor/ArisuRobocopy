@@ -15,6 +15,9 @@ public sealed class AppSettings
     /// <summary>用户保存到内置预设的参数：内置预设 Id → 参数。没有记录的预设使用内置定义。</summary>
     public Dictionary<string, RobocopyOptions> PresetOverrides { get; set; } = [];
 
+    /// <summary>复制页上次选中的预设 Id（内置或用户预设）；null 表示未选。</summary>
+    public string? SelectedPresetId { get; set; }
+
     /// <summary>新任务使用的参数副本，即“复制”预设当前的参数。</summary>
     public RobocopyOptions CreateDefaultOptions() => BuiltInPresets.Effective(BuiltInPresets.Copy, PresetOverrides);
 

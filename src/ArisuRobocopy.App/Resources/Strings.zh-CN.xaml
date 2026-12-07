@@ -28,7 +28,7 @@
     <s:String x:Key="Nav.Copy">复制</s:String>
     <s:String x:Key="Nav.Advanced">高级参数</s:String>
     <s:String x:Key="Nav.Run">运行</s:String>
-    <s:String x:Key="Nav.Jobs">任务</s:String>
+    <s:String x:Key="Nav.Jobs">队列</s:String>
     <s:String x:Key="Nav.History">历史</s:String>
     <s:String x:Key="Nav.Settings">设置</s:String>
 
@@ -51,8 +51,7 @@
     <s:String x:Key="Copy.SaveToPreset">保存到预设</s:String>
     <s:String x:Key="Copy.SaveToPresetTip">用当前参数覆盖所选预设（不含源和目标）；内置预设可以还原</s:String>
     <s:String x:Key="Copy.SaveToPresetDone">当前参数已保存到预设“{0}”。</s:String>
-    <s:String x:Key="Copy.RestorePreset">还原</s:String>
-    <s:String x:Key="Copy.RestorePresetTip">把所选内置预设还原为原始参数</s:String>
+    <s:String x:Key="Copy.RestorePresetTip">还原：把所选内置预设恢复为原始参数（仅对已修改的内置预设可用）</s:String>
     <s:String x:Key="Copy.PresetRestored">已还原</s:String>
     <s:String x:Key="Copy.PresetRestoredDetail">预设“{0}”已还原为原始参数。</s:String>
     <s:String x:Key="Copy.SavePreset">另存为预设</s:String>
@@ -336,10 +335,10 @@
     <s:String x:Key="Phase.Failed">有错误</s:String>
     <s:String x:Key="Phase.Cancelled">已停止</s:String>
 
-    <!-- 任务页 -->
-    <s:String x:Key="Jobs.Title">任务</s:String>
-    <s:String x:Key="Jobs.Subtitle">管理任务队列、已保存的任务和自定义预设。</s:String>
-    <s:String x:Key="Jobs.Queue">队列</s:String>
+    <!-- 队列页（类名 JobsPage） -->
+    <s:String x:Key="Jobs.Title">队列</s:String>
+    <s:String x:Key="Jobs.Subtitle">管理执行队列、已保存的任务和自定义预设。</s:String>
+    <s:String x:Key="Jobs.Queue">当前队列</s:String>
     <s:String x:Key="Jobs.QueueEmpty">队列为空。在“复制”页点“加入队列”，任务会在这里依次执行。</s:String>
     <s:String x:Key="Jobs.StartQueue">开始队列</s:String>
     <s:String x:Key="Jobs.StopQueue">全部停止</s:String>
@@ -390,8 +389,9 @@
     <s:String x:Key="Settings.Lang.System">跟随系统</s:String>
     <s:String x:Key="Settings.Defaults">新任务默认值</s:String>
     <s:String x:Key="Settings.BuiltInPresets">内置预设</s:String>
-    <s:String x:Key="Settings.BuiltInPresetsDesc">新建任务和“恢复默认”使用“复制”预设的参数（当前如下）。在复制页选中预设后，可用“保存到预设”覆盖、用“还原”恢复。内置预设默认 8 线程，重试 3 次、间隔 5 秒（robocopy 自身是 100 万次、30 秒）。</s:String>
-    <s:String x:Key="Settings.RestoreAllPresets">还原全部内置预设</s:String>
+    <s:String x:Key="Settings.BuiltInPresetsDesc">新建任务和“恢复默认”使用“复制”预设的参数。在复制页用“保存到预设”修改内置预设，在这里选择预设后点“还原”恢复原始参数。内置预设默认 8 线程，重试 3 次、间隔 5 秒（robocopy 自身是 100 万次、30 秒）。</s:String>
+    <s:String x:Key="Settings.AllPresets">全部内置预设</s:String>
+    <s:String x:Key="Settings.RestorePreset">还原</s:String>
     <s:String x:Key="Settings.IncludeSourceDesc">新建任务时默认开启。</s:String>
     <s:String x:Key="Settings.Running">运行</s:String>
     <s:String x:Key="Settings.PreScan">预扫描</s:String>

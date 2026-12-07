@@ -195,14 +195,16 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock FontWeight="SemiBold" Text="{DynamicResource Copy.IncludeSource}" />
-                                <TextBlock Style="{StaticResource Caption}" Text="{DynamicResource Copy.IncludeSourceDesc}" />
-                            </StackPanel>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Text="{DynamicResource Copy.IncludeSource}"
+                                ToolTip="{DynamicResource Copy.IncludeSourceDesc}" />
                             <ui:ToggleSwitch
                                 Grid.Column="1"
                                 VerticalAlignment="Center"
-                                IsChecked="{Binding IncludeSourceFolder}" />
+                                IsChecked="{Binding IncludeSourceFolder}"
+                                ToolTip="{DynamicResource Copy.IncludeSourceDesc}" />
                         </Grid>
 
                         <Grid Margin="0,12,0,0" Visibility="{Binding CanRenameTarget, Converter={StaticResource BoolToVis}}">
@@ -462,14 +464,14 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                <WrapPanel VerticalAlignment="Center">
                     <TextBlock
                         Margin="0,0,8,0"
                         VerticalAlignment="Center"
                         Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                         Text="{DynamicResource Copy.Preset}" />
                     <ComboBox
-                        MinWidth="190"
+                        MinWidth="170"
                         DisplayMemberPath="Name"
                         ItemsSource="{Binding Presets}"
                         SelectedItem="{Binding SelectedPreset}"
@@ -485,17 +487,17 @@
                         Margin="4,0,0,0"
                         Appearance="Transparent"
                         Command="{Binding RestorePresetCommand}"
-                        Content="{DynamicResource Copy.RestorePreset}"
                         Icon="{ui:SymbolIcon ArrowReset24}"
-                        ToolTip="{DynamicResource Copy.RestorePresetTip}" />
+                        ToolTip="{DynamicResource Copy.RestorePresetTip}"
+                        ToolTipService.ShowOnDisabled="True" />
                     <ui:Button
                         Margin="4,0,0,0"
                         Appearance="Transparent"
                         Command="{Binding SavePresetCommand}"
                         Content="{DynamicResource Copy.SavePreset}"
                         Icon="{ui:SymbolIcon SaveCopy24}" />
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                </WrapPanel>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal">
                     <ui:Button
                         Command="{Binding EnqueueCommand}"
                         Content="{DynamicResource Copy.Enqueue}"

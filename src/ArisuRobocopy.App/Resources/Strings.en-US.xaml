@@ -28,7 +28,7 @@ This is a portable app: settings, jobs and logs are kept in the program folder. 
     <s:String x:Key="Nav.Copy">Copy</s:String>
     <s:String x:Key="Nav.Advanced">Advanced</s:String>
     <s:String x:Key="Nav.Run">Run</s:String>
-    <s:String x:Key="Nav.Jobs">Jobs</s:String>
+    <s:String x:Key="Nav.Jobs">Queue</s:String>
     <s:String x:Key="Nav.History">History</s:String>
     <s:String x:Key="Nav.Settings">Settings</s:String>
 
@@ -51,11 +51,10 @@ This is a portable app: settings, jobs and logs are kept in the program folder. 
     <s:String x:Key="Copy.SaveToPreset">Save to preset</s:String>
     <s:String x:Key="Copy.SaveToPresetTip">Overwrite the selected preset with the current options (sources and destination excluded); built-in presets can be restored</s:String>
     <s:String x:Key="Copy.SaveToPresetDone">The current options were saved to the preset "{0}".</s:String>
-    <s:String x:Key="Copy.RestorePreset">Restore</s:String>
-    <s:String x:Key="Copy.RestorePresetTip">Restore the selected built-in preset to its original options</s:String>
+    <s:String x:Key="Copy.RestorePresetTip">Restore: put the selected built-in preset back to its original options (only for modified built-in presets)</s:String>
     <s:String x:Key="Copy.PresetRestored">Restored</s:String>
     <s:String x:Key="Copy.PresetRestoredDetail">The preset "{0}" was restored to its original options.</s:String>
-    <s:String x:Key="Copy.SavePreset">Save as new preset</s:String>
+    <s:String x:Key="Copy.SavePreset">Save as…</s:String>
     <s:String x:Key="Copy.PresetNamePlaceholder">Preset name (options only, no paths)</s:String>
     <s:String x:Key="Copy.Untitled">Untitled job</s:String>
     <s:String x:Key="Copy.Source">Source</s:String>
@@ -337,9 +336,9 @@ This is a portable app: settings, jobs and logs are kept in the program folder. 
     <s:String x:Key="Phase.Cancelled">Stopped</s:String>
 
     <!-- Jobs page -->
-    <s:String x:Key="Jobs.Title">Jobs</s:String>
+    <s:String x:Key="Jobs.Title">Queue</s:String>
     <s:String x:Key="Jobs.Subtitle">Manage the job queue, saved jobs and your own presets.</s:String>
-    <s:String x:Key="Jobs.Queue">Queue</s:String>
+    <s:String x:Key="Jobs.Queue">Current queue</s:String>
     <s:String x:Key="Jobs.QueueEmpty">The queue is empty. Choose "Add to queue" on the Copy page and jobs will run here one after another.</s:String>
     <s:String x:Key="Jobs.StartQueue">Start queue</s:String>
     <s:String x:Key="Jobs.StopQueue">Stop all</s:String>
@@ -354,7 +353,7 @@ This is a portable app: settings, jobs and logs are kept in the program folder. 
     <s:String x:Key="Jobs.DeleteTitle">Delete job</s:String>
     <s:String x:Key="Jobs.DeleteBody">Delete "{0}"? Only the saved job settings are removed; no files are touched.</s:String>
     <s:String x:Key="Jobs.Presets">My presets</s:String>
-    <s:String x:Key="Jobs.PresetsEmpty">No custom presets yet. Choose "Save as new preset" on the Copy page to save the current options.</s:String>
+    <s:String x:Key="Jobs.PresetsEmpty">No custom presets yet. Choose "Save as…" on the Copy page to save the current options.</s:String>
     <s:String x:Key="Jobs.ApplyPreset">Apply</s:String>
 
     <s:String x:Key="Queue.Pending">Waiting</s:String>
@@ -390,8 +389,9 @@ This is a portable app: settings, jobs and logs are kept in the program folder. 
     <s:String x:Key="Settings.Lang.System">Use system language</s:String>
     <s:String x:Key="Settings.Defaults">Defaults for new jobs</s:String>
     <s:String x:Key="Settings.BuiltInPresets">Built-in presets</s:String>
-    <s:String x:Key="Settings.BuiltInPresetsDesc">New jobs and "Reset to defaults" use the options of the "Copy" preset (shown below). On the Copy page, select a preset and use "Save to preset" to overwrite it or "Restore" to undo. Built-in presets use 8 threads and retry 3 times, 5 seconds apart (robocopy itself uses 1 million times and 30 seconds).</s:String>
-    <s:String x:Key="Settings.RestoreAllPresets">Restore all built-in presets</s:String>
+    <s:String x:Key="Settings.BuiltInPresetsDesc">New jobs and "Reset to defaults" use the options of the "Copy" preset. Change built-in presets with "Save to preset" on the Copy page; select one here and choose "Restore" to get its original options back. Built-in presets use 8 threads and retry 3 times, 5 seconds apart (robocopy itself uses 1 million times and 30 seconds).</s:String>
+    <s:String x:Key="Settings.AllPresets">All built-in presets</s:String>
+    <s:String x:Key="Settings.RestorePreset">Restore</s:String>
     <s:String x:Key="Settings.IncludeSourceDesc">On by default for new jobs.</s:String>
     <s:String x:Key="Settings.Running">Running</s:String>
     <s:String x:Key="Settings.PreScan">Pre-scan</s:String>

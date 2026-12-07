@@ -60,19 +60,20 @@
                     <StackPanel>
                         <TextBlock Text="{DynamicResource Settings.BuiltInPresets}" />
                         <TextBlock Style="{StaticResource Caption}" Text="{DynamicResource Settings.BuiltInPresetsDesc}" />
-                        <TextBlock
-                            Margin="0,6,0,0"
-                            FontFamily="{StaticResource MonoFont}"
-                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                            Text="{Binding DefaultCommand}"
-                            TextWrapping="Wrap" />
                     </StackPanel>
                 </ui:CardControl.Header>
-                <ui:Button
-                    Margin="16,0,0,0"
-                    Command="{Binding RestoreAllPresetsCommand}"
-                    Content="{DynamicResource Settings.RestoreAllPresets}"
-                    Icon="{ui:SymbolIcon ArrowReset24}" />
+                <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
+                    <ComboBox
+                        MinWidth="200"
+                        DisplayMemberPath="Label"
+                        ItemsSource="{Binding PresetChoices}"
+                        SelectedItem="{Binding SelectedPresetChoice}" />
+                    <ui:Button
+                        Margin="8,0,0,0"
+                        Command="{Binding RestorePresetCommand}"
+                        Content="{DynamicResource Settings.RestorePreset}"
+                        Icon="{ui:SymbolIcon ArrowReset24}" />
+                </StackPanel>
             </ui:CardControl>
 
             <!-- 运行 -->

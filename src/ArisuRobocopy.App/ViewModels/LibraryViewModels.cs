@@ -184,15 +184,17 @@ public sealed partial class SettingsViewModel : ObservableObject
         settings.PresetsChanged += (_, _) =>
         {
             Load();
-            OnPropertyChanged(nameof(DefaultCommand));
+            BuildPresetChoices();
         };
         Load();
         loc.LanguageChanged += (_, _) =>
         {
             BuildChoices();
             Load();
+            BuildPresetChoices();
         };
         BuildChoices();
+        BuildPresetChoices();
     }
 
     public ObservableCollection<Choice> Themes { get; } = [];
@@ -235,9 +237,6 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public string LogDirectory => _settings.Store.Paths.LogDirectory;
 
-    /// <summary>新任务使用的参数（“复制”预设）的命令行形式。</summary>
-    public string DefaultCommand => Core.Command.CommandBuilder.Join(Core.Command.CommandBuilder.BuildOptionTokens(_settings.Settings.CreateDefaultOptions()));
-
     partial void OnSelectedThemeChanged(Choice? value)
     {
         if (_loading || value is null)
@@ -274,8 +273,41 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnKeepLogsChanged(double value) => Save(s => s.KeepLogs = (int)Math.Clamp(value, 1, 10_000));
 
-    [RelayCommand]
-    private void RestoreAllPresets() => _settings.RestoreBuiltInPreset(null);
+    /// <summary>设置页内置预设下拉框：第一项为“全部内置预设”（Value 为空串），其后为各内置预设。</summary>
+    public ObservableCollection<Choice> PresetChoices { get; } = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RestorePresetCommand))]
+    public partial Choice? SelectedPresetChoice { get; set; }
+
+    [RelayCommand(CanExecute = nameof(CanRestorePreset))]
+    private void RestorePreset()
+    {
+        if (SelectedPresetChoice is { } choice)
+        {
+            _settings.RestoreBuiltInPreset(choice.Value.Length == 0 ? null : choice.Value);
+        }
+    }
+
+    private bool CanRestorePreset() =>
+        SelectedPresetChoice is { } choice
+        && (choice.Value.Length == 0 ? _settings.Settings.PresetOverrides.Count > 0 : _settings.Settings.PresetOverrides.ContainsKey(choice.Value));
+
+    private void BuildPresetChoices()
+    {
+        var selected = SelectedPresetChoice?.Value ?? string.Empty;
+        PresetChoices.Clear();
+        PresetChoices.Add(new Choice(string.Empty, Loc.T("Settings.AllPresets")));
+        foreach (var p in BuiltInPresets.Create(_settings.Settings.PresetOverrides))
+        {
+            var name = Loc.T(p.NameKey!);
+            PresetChoices.Add(new Choice(p.Id, p.IsModified ? Loc.F("Preset.Modified", name) : name));
+        }
+
+        SelectedPresetChoice = PresetChoices.FirstOrDefault(c => c.Value == selected) ?? PresetChoices[0];
+        RestorePresetCommand.NotifyCanExecuteChanged();
+    }
+
 
     [RelayCommand]
     private void OpenLogDirectory()
