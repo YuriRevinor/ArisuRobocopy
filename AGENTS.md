@@ -68,4 +68,5 @@ dotnet publish src/ArisuRobocopy.App -p:PublishProfile=dist
 - 测试或调试真实执行 robocopy 时，只能在临时目录（如 `%TEMP%\ArisuRobocopyTest\`）内进行；**禁止**对用户真实目录使用 `/MIR`、`/PURGE`、`/MOV`、`/MOVE`。
 - 不执行 `/REG`（会写注册表默认值），除非用户明确要求。
 - 未经用户确认不提升管理员权限运行。
-- NuGet 包统一放在项目根目录 `.tool/packages`（由根目录 `nuget.config` 的 `globalPackagesFolder` 指定），不使用用户全局包目录；`.tool/` 不纳入版本控制。
+- 使用系统安装的 .NET SDK（`<sdk-path>`，`global.json` 要求 10.0.100 起、`latestFeature` 前滚），不在项目里放 SDK。
+- NuGet 包缓存通过用户级环境变量 `NUGET_PACKAGES` 指定（如 `<cache-dir>\packages`，`NUGET_HTTP_CACHE_PATH`、`NUGET_PLUGINS_CACHE_PATH` 可位于同一目录下）；`nuget.config` 只配置包源，不设 `globalPackagesFolder`。若 shell 读不到这些变量（进程在设置前启动），先从 User 作用域读出再用，并用 `dotnet nuget locals all --list` 确认。

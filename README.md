@@ -43,7 +43,7 @@
 
 ## 从源码构建
 
-需要 .NET 10 SDK。NuGet 包会下载到仓库根目录的 `.tool/packages`（由 `nuget.config` 指定）。
+需要本机安装 .NET 10 SDK（10.0.100 或更高的功能带）。NuGet 包缓存使用本机的全局包目录（由 `NUGET_PACKAGES` 环境变量决定，未设置时为 `%USERPROFILE%\.nuget\packages`），仓库只在 `nuget.config` 中指定包源。
 
 ```powershell
 # 构建
