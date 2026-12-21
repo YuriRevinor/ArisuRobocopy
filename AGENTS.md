@@ -1,60 +1,64 @@
-# AGENTS.md
+# 项目协作规范
 
-## 基本规则
+本文件规定 AI 在项目中的工作流程、确认节点和操作约束。文档的组织、维护与写作遵循[文档规范](docs/development/docs-style.md)。
 
-> 所有在本项目工作的 Agent 必须遵守以下规范。
+## 沟通与确认
 
-### 沟通
+回复、计划和记忆均使用简体中文。代码标识符、命令、路径和引用的原文保持原样。
 
-- 思考、回复、计划、写入的文档和记忆一律用**中文**；代码标识符、命令、路径保持原样。
-- 需求或设计模糊不清时，先与用户商讨。
-- 大改动（如改接口、改架构）在设计后停下，经用户确认再实现。
+- 需求或设计有歧义时，说明不同理解及其影响，向用户提出具体问题。歧义澄清后再继续相关工作。
+- 对于修改接口、调整架构等重大变更，完成设计后向用户说明技术方案、关键取舍、影响范围和验证方法。待用户确认方案后再开始实现。
 
-### 文档规范
+## 按需阅读
 
-#### 结构
+1. 开始任务前，阅读 `AGENTS.md`、`INDEX.md` 和 `docs/TODO.md`，了解项目约束、模块关系及相关待办。新项目可跳过尚未创建的文档。
+2. 根据任务范围阅读相关模块的当前设计，按需查阅架构和开发指南。需要追溯决策或排查回归时，再沿模块索引查阅历史任务。
+3. 建立项目文档前查阅[文档组织](docs/development/docs-style.md#文档组织)，记录任务时查阅[文档管理](docs/development/docs-style.md#文档管理)。编写或修改正文前，按需阅读[文档写作](docs/development/docs-style.md#文档写作)的相关小节。
+4. 准备 Git 提交时查阅[提交信息](docs/development/release.md#提交信息)，整理版本变化时查阅[更新日志](docs/development/release.md#更新日志)，发布前查阅[提交与发布规范](docs/development/release.md)。
 
-```
-AGENTS.md         项目级开发规范、常用命令与操作约束
-INDEX.md          项目地图
-docs/
-├── TODO.md       待办事项与任务遗留问题
-├── <模块>.md      当前设计 + 任务索引
-└── <模块>/
-    └── NNN-YYYYMMDD-名称.md   单次任务记录
-```
+## 开发流程
 
-模块较多时可按需对模块进行分类，自行判断。
+采用规格驱动开发（SDD），以需求规格为设计、实现和验收的共同依据。依次完成以下阶段，及时更新[任务记录](docs/development/docs-style.md#任务记录)。
 
-#### 流程
+1. 明确需求规格、范围和可验证的验收标准。
+2. 制定技术方案，评估影响范围与关键取舍。重大变更在此等待确认。
+3. 拆解任务，检查依赖关系。确认每条验收标准都有验证安排，所有子任务都在规格范围内。
+4. 按计划逐项实现和验证。若需偏离方案，先说明原因并修订方案和子任务，重大变更重新确认。
+5. 对照验收标准检查结果。未通过时修正实现并复验，所有标准通过后才标记任务完成。
 
-- 开始前读 **`AGENTS.md`**，**`INDEX.md`**，**`TODO.md`** 和相关模块文档，了解项目规范与当前设计。
-- 严格按文档开发：需求 → 设计 → 实现 → 结果，每步完成即更新任务文档。
-- 偏离设计时，先更新设计并说明原因。
-- 琐碎修改无需详细记录。
-- 完成后同步更新模块文档；涉及全局或跨模块变更时更新 INDEX。
+需求变化时，先与用户确认并更新规格，再调整方案和子任务，重新验证受影响的验收标准。
 
-#### 规则
+收尾时遵循[同步与归档](docs/development/docs-style.md#同步与归档)流程，归档前完成[文档检查](docs/development/docs-style.md#文档检查)。
 
-- **`AGENTS.md`**：记录项目级开发规范、常用命令与操作约束，不写业务架构和模块设计。
-- **`INDEX.md`**：包含项目简介、技术栈、模块关系、模块导航（职责、文档与代码路径）及全局术语与约束；仅在全局或跨模块变更时更新。
-- **`TODO.md`**：按“待用户决定 / 未实现 / 工程与工具”分组，每条写清问题、优先级（P1～P3）和来源任务的链接。当前设计里不写待办，只写现行规则。
-- **`<模块>.md`**：当前设计始终保持最新；任务索引列出每个任务的链接和一句话简介。
-- **任务文档**：包含需求、设计、实现（含改动文件及说明）、结果；完成后不再修改，后续变更开新任务。
-- **NNN** 按模块递增，日期为创建日。
+## 验证范围与频率
 
-## 开发规范
+按改动的实际影响选择最小且充分的验证，同一批改动收敛后集中执行一次。下表给出默认范围，涉及多类改动时合并验证项。项目规定的必检项和任务验收标准仍须覆盖。
 
-- 语言与框架：C#（启用 `Nullable`、`ImplicitUsings`），WPF + WPF UI，MVVM 使用 CommunityToolkit.Mvvm。
-- `ArisuRobocopy.Core` 不得引用任何 WPF / WPF UI 程序集，保证可单元测试。
-- UI 线程不做 I/O 与进程等待；长耗时操作一律 `async` 并支持 `CancellationToken`。
-- 新增 robocopy 参数只在参数元数据表中声明，不在 UI 中硬编码开关字符串。
-- 用户可见文本集中放在资源文件中，不散落在代码里。
+| 改动 | 默认验证范围 |
+| --- | --- |
+| 文档、注释 | 核对差异、事实及受影响的链接，文档按[文档检查](docs/development/docs-style.md#文档检查)执行 |
+| 配置、资源、翻译 | 检查文件格式、结构、取值、占位符和加载结果，影响排版时核对相关界面 |
+| 局部逻辑 | 运行相关测试，覆盖正常、边界和异常场景，按需检查编译与运行结果 |
+| 公共接口 | 检查调用方、兼容性、错误处理及集成测试 |
+| 数据结构与存储 | 检查读写、旧数据兼容和迁移，涉及降级时验证恢复路径 |
+| 界面与交互 | 核对受影响的画面、操作路径及边界状态，按实际逻辑变更补相关测试 |
+| 脚本、构建与部署 | 检查语法和相关测试，在适用环境验证产物、启动或部署结果 |
+| 跨模块变更 | 覆盖模块间的接口与关键业务流程，影响广泛时执行完整检查 |
+| 版本发布 | 按[发布前准备](docs/development/release.md#发布前准备)核对候选版本 |
 
-## 常用命令
+已有结果仍覆盖当前改动时可复用。后续只改文档、注释或提交信息时，无需重跑无关的代码检查。检查失败或有新增改动时，补跑失败项和其他受影响的检查。
 
-> .NET 10 下测试必须用 `--project`（global.json 已切换到 Microsoft.Testing.Platform）。
-> 发布：`dist` 配置输出单个 `dist/ArisuRobocopy.exe`（框架依赖单文件 + ReadyToRun，需要 .NET 10 桌面运行时）；`dist/` 不纳入版本控制。
+交付时说明实际执行的验证、复用的结果和未覆盖的范围。无法验证时说明原因及对结论的影响。
+
+## 项目命令与操作约束
+
+在仓库根目录执行构建、测试、运行与打包命令，环境前提与详细说明见[构建与测试](docs/development/build.md)。
+
+准备提交信息或发布说明时，区分起草与执行。仅在用户授权的范围内提交、推送、创建标签或发布。
+
+### 常用命令
+
+本项目在 Windows 11 x64 的 PowerShell 中执行以下常用命令。测试项目采用 Microsoft.Testing.Platform，运行测试时须指定 `--project`；打包配置 `dist` 输出框架依赖单文件 `dist/ArisuRobocopy.exe`（启用 ReadyToRun，目标环境需安装 .NET 10 桌面运行时），`dist/` 不纳入版本控制。
 
 ```powershell
 dotnet build ArisuRobocopy.slnx -c Debug
@@ -63,10 +67,19 @@ dotnet run --project src/ArisuRobocopy.App
 dotnet publish src/ArisuRobocopy.App -p:PublishProfile=dist
 ```
 
-## 操作约束
+### 开发规范
 
-- 测试或调试真实执行 robocopy 时，只能在临时目录（如 `%TEMP%\ArisuRobocopyTest\`）内进行；**禁止**对用户真实目录使用 `/MIR`、`/PURGE`、`/MOV`、`/MOVE`。
-- 不执行 `/REG`（会写注册表默认值），除非用户明确要求。
-- 未经用户确认不提升管理员权限运行。
-- 使用系统安装的 .NET SDK（`<sdk-path>`，`global.json` 要求 10.0.100 起、`latestFeature` 前滚），不在项目里放 SDK。
-- NuGet 包缓存通过用户级环境变量 `NUGET_PACKAGES` 指定（如 `<cache-dir>\packages`，`NUGET_HTTP_CACHE_PATH`、`NUGET_PLUGINS_CACHE_PATH` 可位于同一目录下）；`nuget.config` 只配置包源，不设 `globalPackagesFolder`。若 shell 读不到这些变量（进程在设置前启动），先从 User 作用域读出再用，并用 `dotnet nuget locals all --list` 确认。
+- 界面与核心库均使用 C#（启用 `Nullable` 与 `ImplicitUsings`），界面采用 WPF、WPF UI 与 CommunityToolkit.Mvvm。
+- `ArisuRobocopy.Core` 不引用 WPF 或 WPF UI 程序集，确保核心逻辑可独立进行单元测试。
+- UI 线程不执行 I/O 与进程等待。耗时操作使用 `async` 方法，并支持 `CancellationToken`。
+- 新增 `robocopy` 参数时只在 `OptionCatalog.All` 中声明，不在界面代码中硬编码开关字符串。
+- 用户可见文本集中维护在双语资源文件中，不散落在代码中。
+
+### 操作约束
+
+- 真实执行 `robocopy` 进行测试或调试时，仅限在临时目录（例如 `%TEMP%\ArisuRobocopyTest\`）内操作。禁止对用户真实目录使用 `/MIR`、`/PURGE`、`/MOV` 或 `/MOVE`。
+- 除非用户明确要求，否则不执行会写入注册表默认值的 `/REG`。
+- 未经用户确认，不提升管理员权限运行程序或命令。
+- 使用系统安装的 .NET 10 SDK（如 `<sdk-path>`），仓库内不存放 SDK。`global.json` 要求 10.0.100 及以上版本，并按 `latestFeature` 前滚。
+- NuGet 缓存使用用户级环境变量，`nuget.config` 仅配置包源，不设置 `globalPackagesFolder`。通过 `NUGET_PACKAGES` 指定包缓存目录（如 `<cache-dir>\packages`），`NUGET_HTTP_CACHE_PATH` 与 `NUGET_PLUGINS_CACHE_PATH` 可位于同一上级目录。
+- 当前终端会话未读取到上述环境变量时，先从 User 作用域加载，再执行 `dotnet nuget locals all --list` 核对路径，步骤见[检查环境](docs/development/build.md#检查环境)。
