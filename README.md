@@ -1,8 +1,12 @@
 # Arisu Robocopy
 
+[中文](README.md) | [English](README.en.md)
+
 Arisu Robocopy 为 Windows 自带的 `robocopy` 提供图形界面。可以拖入多个文件或文件夹，先查看命令和模拟结果，再执行复制。
 
-<img src="src/ArisuRobocopy.App/Assets/app-256.png" width="128" alt="Arisu Robocopy 应用图标" />
+<p align="center">
+  <img src="src/ArisuRobocopy.App/Assets/app-256.png" width="128" alt="Arisu Robocopy 应用图标" />
+</p>
 
 ## 特点
 
@@ -36,3 +40,7 @@ Arisu Robocopy 为 Windows 自带的 `robocopy` 提供图形界面。可以拖�
 ## 项目结构
 
 [项目地图](INDEX.md)列出模块、代码路径与历史任务。参与开发前请查阅[项目协作规范](AGENTS.md)。
+
+## 许可证
+
+本项目基于 [GNU General Public License v3.0](LICENSE) 发布。
