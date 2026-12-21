@@ -39,7 +39,7 @@ Arisu Robocopy 为 Windows 自带的 `robocopy` 提供图形界面。可以拖�
 
 ## 项目结构
 
-[项目地图](INDEX.md)列出模块、代码路径与历史任务。参与开发前请查阅[项目协作规范](AGENTS.md)。
+[项目地图](INDEX.md)列出模块与代码路径。参与开发前请查阅[项目协作规范](AGENTS.md)。
 
 ## 许可证
 

@@ -6,3 +6,6 @@ artifacts/
 TestResults/
 dist/
 shots/
+
+# 本地待办与任务记录
+/.tasks/

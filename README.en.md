@@ -39,7 +39,7 @@ Follow [docs/development/build.md](docs/development/build.md) (Chinese) to confi
 
 ## Project Structure
 
-See [INDEX.md](INDEX.md) (Chinese) for modules, source paths, and historical tasks. Before contributing, please read [AGENTS.md](AGENTS.md) (Chinese).
+See [INDEX.md](INDEX.md) (Chinese) for modules and source paths. Before contributing, please read [AGENTS.md](AGENTS.md) (Chinese).
 
 ## License
 
